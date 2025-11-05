@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "MetalDesign"
 include(":app")
- 
+include(":data")
