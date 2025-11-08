@@ -75,4 +75,5 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.core.splashscreen)
+    implementation(project(":domain"))
 }

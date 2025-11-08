@@ -31,6 +31,19 @@ fun AppNavigation(
             Home -> NavEntry(key = key) { entry ->
 
             }
+
+            is Drawing -> NavEntry(key = key) { entry ->
+
+            }
+
+            is Materials -> NavEntry(key = key) { entry ->
+
+            }
+
+            is CostSummary -> NavEntry(key = key) { entry ->
+                
+            }
+
             else -> {
                 error("Unknown route: $key")
             }
