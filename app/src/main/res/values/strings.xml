@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">MetalDesign</string>
+    <string name="name">Name</string>
+    <string name="name_placeholder">Enter name</string>
+    <string name="new_project_button">New project button</string>
+    <string name="invalid_field">Invalid field</string>
 </resources>
