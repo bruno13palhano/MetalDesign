@@ -3,7 +3,7 @@ package com.bruno13palhano.domain.di
 import com.bruno13palhano.domain.repository.ProjectRepository
 import com.bruno13palhano.domain.usecase.CalculateCostUseCase
 import com.bruno13palhano.domain.usecase.ExportProjectUseCase
-import com.bruno13palhano.domain.usecase.GetProjectUseCase
+import com.bruno13palhano.domain.usecase.GetProjectsUseCase
 import com.bruno13palhano.domain.usecase.SaveProjectUseCase
 import dagger.Module
 import dagger.Provides
@@ -24,5 +24,5 @@ internal object UseCaseModule {
     fun provideExportProjectUseCase(repository: ProjectRepository) = ExportProjectUseCase(repository = repository)
 
     @Provides
-    fun provideGetProjectsUseCase(repository: ProjectRepository) = GetProjectUseCase(repository = repository)
+    fun provideGetProjectsUseCase(repository: ProjectRepository) = GetProjectsUseCase(repository = repository)
 }

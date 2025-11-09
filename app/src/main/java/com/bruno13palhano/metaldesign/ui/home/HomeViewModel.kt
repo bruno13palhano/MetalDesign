@@ -3,7 +3,7 @@ package com.bruno13palhano.metaldesign.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bruno13palhano.domain.model.Project
-import com.bruno13palhano.domain.usecase.GetProjectUseCase
+import com.bruno13palhano.domain.usecase.GetProjectsUseCase
 import com.bruno13palhano.domain.usecase.SaveProjectUseCase
 import com.bruno13palhano.metaldesign.ui.di.DispatcherIO
 import com.bruno13palhano.metaldesign.ui.shared.Container
@@ -13,7 +13,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
 class HomeViewModel @AssistedInject constructor(
-    private val getProjectUseCase: GetProjectUseCase,
+    private val getProjectsUseCase: GetProjectsUseCase,
     private val saveProjectUseCase: SaveProjectUseCase,
     @param:DispatcherIO private val dispatcherIO: CoroutineDispatcher,
     @Assisted private val initialState: HomeState
@@ -42,7 +42,7 @@ class HomeViewModel @AssistedInject constructor(
     private fun loadProjects() = container.intent(dispatcher = Dispatchers.IO) {
         reduce { copy(isLoading = true) }
         try {
-            val list = getProjectUseCase()
+            val list = getProjectsUseCase()
             reduce { copy(projects = list, isLoading = false) }
         } catch (_: Exception) {
             reduce { copy(isLoading = false) }
