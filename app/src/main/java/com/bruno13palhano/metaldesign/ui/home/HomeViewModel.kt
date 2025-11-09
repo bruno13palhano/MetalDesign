@@ -2,15 +2,20 @@ package com.bruno13palhano.metaldesign.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bruno13palhano.domain.model.Project
 import com.bruno13palhano.domain.usecase.GetProjectUseCase
+import com.bruno13palhano.domain.usecase.SaveProjectUseCase
+import com.bruno13palhano.metaldesign.ui.di.DispatcherIO
 import com.bruno13palhano.metaldesign.ui.shared.Container
 import dagger.assisted.Assisted
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 
-@HiltViewModel
-class HomeViewModel @Inject constructor(
-    private val getProjects: GetProjectUseCase,
+class HomeViewModel @AssistedInject constructor(
+    private val getProjectUseCase: GetProjectUseCase,
+    private val saveProjectUseCase: SaveProjectUseCase,
+    @param:DispatcherIO private val dispatcherIO: CoroutineDispatcher,
     @Assisted private val initialState: HomeState
 ) : ViewModel() {
     val container = Container<HomeState, HomeSideEffect>(
@@ -22,22 +27,53 @@ class HomeViewModel @Inject constructor(
         when (event) {
             HomeEvent.LoadProjects -> loadProjects()
 
+            is HomeEvent.UpdateNewProjectName -> updateNewProjectName(name = event.name)
+
+            HomeEvent.ToggleNewProjectDialog -> toggleNewProjectDialog()
+
+            HomeEvent.NewProject -> newProject()
+
             is HomeEvent.OpenProject -> openProjects(id = event.id)
+
+            HomeEvent.HideKeyboardAndClearFocus -> hideKeyboardAndClearFocus()
         }
     }
 
-    private fun loadProjects() = container.intent {
+    private fun loadProjects() = container.intent(dispatcher = Dispatchers.IO) {
         reduce { copy(isLoading = true) }
         try {
-            val list = getProjects()
+            val list = getProjectUseCase()
             reduce { copy(projects = list, isLoading = false) }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             reduce { copy(isLoading = false) }
             postSideEffect(effect = HomeSideEffect.ShowError)
         }
     }
 
+    private fun updateNewProjectName(name: String) = container.intent {
+        reduce { copy(newProjectName = name) }
+    }
+
+    private fun toggleNewProjectDialog() = container.intent {
+        reduce { copy(isNewProjectDialogVisible = !isNewProjectDialogVisible) }
+    }
+
+    private fun newProject() = container.intent(dispatcher = dispatcherIO) {
+        val project = Project(
+            id = "${state.value.newProjectName}_${System.currentTimeMillis()}",
+            name = state.value.newProjectName,
+            shapes = emptyList(),
+            createdAt = System.currentTimeMillis()
+        )
+
+        saveProjectUseCase(project = project)
+    }
+
     private fun openProjects(id: String) = container.intent {
         postSideEffect(effect = HomeSideEffect.NavigateToProject(id = id))
+    }
+
+    private fun hideKeyboardAndClearFocus() = container.intent {
+        postSideEffect(effect = HomeSideEffect.HideKeyboardAndClearFocus)
     }
 }
