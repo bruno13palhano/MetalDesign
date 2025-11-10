@@ -1,4 +1,4 @@
-package com.bruno13palhano.domain.model
+package com.bruno13palhano.data.model
 
 import kotlinx.serialization.Serializable
 import java.util.UUID

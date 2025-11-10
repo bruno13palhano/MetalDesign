@@ -1,7 +1,7 @@
-package com.bruno13palhano.domain.usecase
+package com.bruno13palhano.data.usecase
 
-import com.bruno13palhano.domain.model.Shape
-import com.bruno13palhano.domain.repository.ProjectRepository
+import com.bruno13palhano.data.model.Shape
+import com.bruno13palhano.data.repository.ProjectRepository
 
 class CalculateCostUseCase(
     private val repository: ProjectRepository

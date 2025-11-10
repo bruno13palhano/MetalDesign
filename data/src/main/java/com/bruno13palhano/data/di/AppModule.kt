@@ -7,8 +7,8 @@ import com.bruno13palhano.data.local.dao.ProjectDao
 import com.bruno13palhano.data.local.database.AppDatabase
 import com.bruno13palhano.data.repository.MaterialRepositoryImpl
 import com.bruno13palhano.data.repository.ProjectRepositoryImpl
-import com.bruno13palhano.domain.repository.MaterialRepository
-import com.bruno13palhano.domain.repository.ProjectRepository
+import com.bruno13palhano.data.repository.MaterialRepository
+import com.bruno13palhano.data.repository.ProjectRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -34,12 +34,4 @@ internal object AppModule {
 
     @Provides
     fun provideMaterialDao(db: AppDatabase): MaterialDao = db.materialDao()
-
-    @Provides
-    @Singleton
-    fun provideProjectRepository(dao: ProjectDao): ProjectRepository = ProjectRepositoryImpl(dao = dao)
-
-    @Provides
-    @Singleton
-    fun provideMaterialRepository(dao: MaterialDao): MaterialRepository = MaterialRepositoryImpl(dao = dao)
 }

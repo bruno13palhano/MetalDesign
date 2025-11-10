@@ -1,7 +1,7 @@
 package com.bruno13palhano.data.mapper
 
 import com.bruno13palhano.data.local.entity.ProjectEntity
-import com.bruno13palhano.domain.model.Project
+import com.bruno13palhano.data.model.Project
 import kotlinx.serialization.json.Json
 
 internal object EntityMapper {

@@ -2,9 +2,8 @@ package com.bruno13palhano.data.repository
 
 import com.bruno13palhano.data.local.dao.MaterialDao
 import com.bruno13palhano.data.local.entity.MaterialEntity
-import com.bruno13palhano.domain.model.Material
-import com.bruno13palhano.domain.repository.MaterialRepository
-import javax.inject.Inject
+import com.bruno13palhano.data.model.Material
+import jakarta.inject.Inject
 
 internal class MaterialRepositoryImpl @Inject constructor(
     private val dao: MaterialDao

@@ -2,11 +2,10 @@ package com.bruno13palhano.data.repository
 
 import com.bruno13palhano.data.local.dao.ProjectDao
 import com.bruno13palhano.data.mapper.EntityMapper
-import com.bruno13palhano.domain.model.Project
-import com.bruno13palhano.domain.model.Shape
-import com.bruno13palhano.domain.repository.ProjectRepository
+import com.bruno13palhano.data.model.Project
+import com.bruno13palhano.data.model.Shape
+import jakarta.inject.Inject
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
 
 internal class ProjectRepositoryImpl @Inject constructor(
     private val dao: ProjectDao

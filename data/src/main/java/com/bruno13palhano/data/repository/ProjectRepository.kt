@@ -1,7 +1,7 @@
-package com.bruno13palhano.domain.repository
+package com.bruno13palhano.data.repository
 
-import com.bruno13palhano.domain.model.Project
-import com.bruno13palhano.domain.model.Shape
+import com.bruno13palhano.data.model.Project
+import com.bruno13palhano.data.model.Shape
 
 interface ProjectRepository {
     suspend fun saveProject(project: Project)

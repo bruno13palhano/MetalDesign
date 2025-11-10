@@ -1,7 +1,7 @@
-package com.bruno13palhano.domain.usecase
+package com.bruno13palhano.data.usecase
 
-import com.bruno13palhano.domain.model.Project
-import com.bruno13palhano.domain.repository.ProjectRepository
+import com.bruno13palhano.data.model.Project
+import com.bruno13palhano.data.repository.ProjectRepository
 
 class SaveProjectUseCase(
     private val repository: ProjectRepository

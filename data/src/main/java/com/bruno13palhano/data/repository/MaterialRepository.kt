@@ -1,6 +1,6 @@
-package com.bruno13palhano.domain.repository
+package com.bruno13palhano.data.repository
 
-import com.bruno13palhano.domain.model.Material
+import com.bruno13palhano.data.model.Material
 
 interface MaterialRepository {
     suspend fun getAllMaterials(): List<Material>

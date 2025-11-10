@@ -53,5 +53,4 @@ dependencies {
     implementation(libs.room.coroutines)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
-    implementation(project(":domain"))
 }
