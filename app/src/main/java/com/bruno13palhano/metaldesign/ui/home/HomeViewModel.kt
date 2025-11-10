@@ -33,7 +33,7 @@ class HomeViewModel @AssistedInject constructor(
 
             HomeEvent.NewProject -> newProject()
 
-            is HomeEvent.OpenProject -> openProjects(id = event.id)
+            is HomeEvent.OpenProject -> openProject(id = event.id)
 
             HomeEvent.HideKeyboardAndClearFocus -> hideKeyboardAndClearFocus()
         }
@@ -51,7 +51,8 @@ class HomeViewModel @AssistedInject constructor(
     }
 
     private fun updateNewProjectName(name: String) = container.intent {
-        reduce { copy(newProjectName = name) }
+        val isInvalid = name.isBlank()
+        reduce { copy(newProjectName = name, isNewProjectNameInvalid = isInvalid) }
     }
 
     private fun toggleNewProjectDialog() = container.intent {
@@ -69,7 +70,7 @@ class HomeViewModel @AssistedInject constructor(
         saveProjectUseCase(project = project)
     }
 
-    private fun openProjects(id: String) = container.intent {
+    private fun openProject(id: String) = container.intent {
         postSideEffect(effect = HomeSideEffect.NavigateToProject(id = id))
     }
 

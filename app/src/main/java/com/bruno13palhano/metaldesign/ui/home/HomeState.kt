@@ -7,6 +7,7 @@ import com.bruno13palhano.domain.model.Project
 data class HomeState(
     val projects: List<Project> = emptyList(),
     val newProjectName: String = "",
+    val isNewProjectNameInvalid: Boolean = false,
     val isLoading: Boolean = false,
     val isNewProjectDialogVisible: Boolean = false
 )
