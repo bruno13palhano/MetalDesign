@@ -1,7 +1,7 @@
 package com.bruno13palhano.metaldesign.ui.home
 
 import androidx.compose.runtime.Immutable
-import com.bruno13palhano.domain.model.Project
+import com.bruno13palhano.data.model.Project
 
 @Immutable
 data class HomeState(

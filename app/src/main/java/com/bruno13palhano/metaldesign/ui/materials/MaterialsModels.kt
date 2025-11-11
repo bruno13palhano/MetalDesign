@@ -1,7 +1,7 @@
 package com.bruno13palhano.metaldesign.ui.materials
 
 import androidx.compose.runtime.Immutable
-import com.bruno13palhano.domain.model.Material
+import com.bruno13palhano.data.model.Material
 
 @Immutable
 data class MaterialsState(
