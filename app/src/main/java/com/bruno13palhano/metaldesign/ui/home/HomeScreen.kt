@@ -31,7 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bruno13palhano.domain.model.Project
+import com.bruno13palhano.data.model.Project
 import com.bruno13palhano.metaldesign.R
 import com.bruno13palhano.metaldesign.ui.factory.ViewModelFactoryEntryPoint
 import com.bruno13palhano.metaldesign.ui.factory.assistedViewModel

@@ -2,9 +2,9 @@ package com.bruno13palhano.metaldesign.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bruno13palhano.domain.model.Project
-import com.bruno13palhano.domain.usecase.GetProjectsUseCase
-import com.bruno13palhano.domain.usecase.SaveProjectUseCase
+import com.bruno13palhano.data.model.Project
+import com.bruno13palhano.data.usecase.GetProjectsUseCase
+import com.bruno13palhano.data.usecase.SaveProjectUseCase
 import com.bruno13palhano.metaldesign.ui.di.DispatcherIO
 import com.bruno13palhano.metaldesign.ui.shared.Container
 import dagger.assisted.Assisted
