@@ -4,4 +4,10 @@
     <string name="name_placeholder">Enter name</string>
     <string name="new_project_button">New project button</string>
     <string name="invalid_field">Invalid field</string>
+    <string name="line">Line</string>
+    <string name="freehand">Freehand</string>
+    <string name="rectangle">Rectangle</string>
+    <string name="select">Select</string>
+    <string name="tools">Tools</string>
+    <string name="clear_all">Clear all</string>
 </resources>
