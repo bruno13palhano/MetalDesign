@@ -87,11 +87,12 @@ class DrawingViewModel @AssistedInject constructor(
     }
 
     private fun snapIfNeeded(point: Offset, st: DrawingState): Offset {
-        return if (st.snapToGrid) {
-            val gx = st.gridSizePx
-            val sx = (point.x / gx).toInt() * gx
-            val sy = (point.y / gx).toInt() * gx
-            Offset(sx, sy)
-        } else point
+        if (st.currentTool == DrawTool.Freehand || !st.snapToGrid) return point
+
+        val gx = st.gridSizePx
+        val sx = (point.x / gx).toInt() * gx
+        val sy = (point.y / gx).toInt() * gx
+
+        return Offset(sx, sy)
     }
 }
