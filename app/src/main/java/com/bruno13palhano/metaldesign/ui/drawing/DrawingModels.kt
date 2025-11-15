@@ -1,40 +1,88 @@
 package com.bruno13palhano.metaldesign.ui.drawing
 
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.ClearAll
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.LinearScale
+import androidx.compose.material.icons.outlined.Rectangle
 import androidx.compose.ui.geometry.Offset
-import com.bruno13palhano.data.model.Material
-import com.bruno13palhano.data.model.Shape
-import com.bruno13palhano.data.model.ShapeType
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.bruno13palhano.metaldesign.R
+import kotlin.math.hypot
+
+sealed class ToolItem(
+    val icon: ImageVector,
+    val drawTool: DrawTool,
+    @param:StringRes val name: Int,
+) {
+    data object SelectItem: ToolItem(
+        icon = Icons.Outlined.ArrowUpward,
+        drawTool = DrawTool.Select,
+        name = R.string.select
+    )
+    data object LineItem : ToolItem(
+        icon = Icons.Outlined.LinearScale,
+        drawTool = DrawTool.Line,
+        name = R.string.line
+    )
+    data object FreehandItem : ToolItem(
+        icon = Icons.Outlined.Draw,
+        drawTool = DrawTool.Freehand,
+        name = R.string.freehand
+    )
+    data object RectangleItem : ToolItem(
+        icon = Icons.Outlined.Rectangle,
+        drawTool = DrawTool.Rectangle,
+        name = R.string.rectangle
+    )
+}
+
+data class PresentationShape(
+    val id: String,
+    val type: DrawTool,
+    val startX: Float = 0f,
+    val startY: Float = 0f,
+    val endX: Float = 0f,
+    val endY: Float = 0f,
+    val pathPoints: List<Offset> = emptyList(),
+    val thicknessMeters: Double = 0.05
+) {
+    fun lengthPx(): Float = hypot(endX - startX, endY - startY)
+}
+
+enum class DrawTool { Line, Freehand, Rectangle, Select, Clear }
 
 data class DrawingState(
-    val shapes: List<Shape> = emptyList(),
-    val selectedShape: Shape? = null,
-    val currentTool: ShapeType = ShapeType.RECTANGLE,
-    val materials: List<Material> = emptyList(),
-    val selectedMaterial: Material? = null,
-    val isDrawing: Boolean = false,
-    val startPoint: Offset? = null,
-    val currentPoint: Offset? = null,
-    val totalCost: Double = 0.0,
-    val message: String? = null,
-    val showMaterialDialog: Boolean = false
+    val shapes: List<PresentationShape> = emptyList(),
+    val preview: PresentationShape? = null,
+    val selectedShapeId: String? = null,
+    val tools: List<ToolItem> = listOf(
+        ToolItem.SelectItem,
+        ToolItem.FreehandItem,
+        ToolItem.LineItem,
+        ToolItem.RectangleItem,
+    ),
+    val currentTool: DrawTool = DrawTool.Select,
+    val color: Color = Color.Black,
+    val gridEnabled: Boolean = true,
+    val snapToGrid: Boolean = true,
+    val gridSizePx: Float = 40f,
+    val scalePxPerMeter: Float = 200f
 )
-
 sealed interface DrawingEvent {
-    data class StartDrawing(val point: Offset) : DrawingEvent
-    data class MoveDrawing(val point: Offset) : DrawingEvent
-    data class EndDrawing(val point: Offset) : DrawingEvent
-    data class SelectTool(val tool: ShapeType) : DrawingEvent
-    data class SelectMaterial(val material: Material) : DrawingEvent
-    data object OpenMaterialDialog : DrawingEvent
-    data object CloseMaterialDialog : DrawingEvent
-    data object ClearCanvas : DrawingEvent
-    data class AddShape(val shape: Shape) : DrawingEvent
-    data class RemoveShape(val id: String) : DrawingEvent
-    data object CalculateCost : DrawingEvent
-    data object SaveProject : DrawingEvent
-    data object ExportProject : DrawingEvent
+    data class OnDragStart(val position: Offset) : DrawingEvent
+    data class OnDrag(val position: Offset) : DrawingEvent
+    object OnDragEnd : DrawingEvent
+    data class OnToolSelected(val tool: DrawTool) : DrawingEvent
+    data object OnClear : DrawingEvent
+    data object OnToggleToolsMenu : DrawingEvent
 }
 
 sealed interface DrawingSideEffect {
     data class ShowMessage(val message: String) : DrawingSideEffect
+    data object ToggleToolsMenu : DrawingSideEffect
 }

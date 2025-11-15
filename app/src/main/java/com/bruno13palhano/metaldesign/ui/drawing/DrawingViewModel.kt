@@ -1,20 +1,17 @@
 package com.bruno13palhano.metaldesign.ui.drawing
 
+import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bruno13palhano.domain.model.Project
-import com.bruno13palhano.domain.model.Shape
-import com.bruno13palhano.domain.usecase.CalculateCostUseCase
-import com.bruno13palhano.domain.usecase.ExportProjectUseCase
-import com.bruno13palhano.domain.usecase.SaveProjectUseCase
+import com.bruno13palhano.data.usecase.CalculateCostUseCase
+import com.bruno13palhano.data.usecase.ExportProjectUseCase
+import com.bruno13palhano.data.usecase.SaveProjectUseCase
 import com.bruno13palhano.metaldesign.ui.shared.Container
 import dagger.assisted.Assisted
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.AssistedInject
 import java.util.UUID
-import javax.inject.Inject
 
-@HiltViewModel
-class DrawingViewModel @Inject constructor(
+class DrawingViewModel @AssistedInject constructor(
     private val saveProjectUseCase: SaveProjectUseCase,
     private val exportProjectUseCase: ExportProjectUseCase,
     private val calculateCostUseCase: CalculateCostUseCase,
@@ -26,48 +23,75 @@ class DrawingViewModel @Inject constructor(
     )
 
     fun onEvent(event: DrawingEvent) {
-        when (event) {
-            is DrawingEvent.AddShape -> addShape(shape = event.shape)
-            is DrawingEvent.RemoveShape -> removeShape(id = event.id)
-            DrawingEvent.CalculateCost -> calculateCost()
-            DrawingEvent.SaveProject -> saveProject()
-            DrawingEvent.ExportProject -> exportProject()
+        container.intent {
+            when (event) {
+                is DrawingEvent.OnToolSelected -> reduce { copy(currentTool = event.tool) }
+
+                is DrawingEvent.OnDragStart -> {
+                    val st = state.value
+                    val start = snapIfNeeded(event.position, st)
+
+                    val newShape = when (st.currentTool) {
+                        DrawTool.Freehand -> PresentationShape(
+                            id = UUID.randomUUID().toString(),
+                            type = DrawTool.Freehand,
+                            pathPoints = listOf(start)
+                        )
+                        else -> PresentationShape(
+                            id = UUID.randomUUID().toString(),
+                            type = st.currentTool,
+                            startX = start.x,
+                            startY = start.y,
+                            endX = start.x,
+                            endY = start.y
+                        )
+                    }
+
+                    reduce { copy(preview = newShape) }
+                }
+
+                is DrawingEvent.OnDrag -> {
+                    val st = state.value
+                    val current = st.preview ?: return@intent
+                    val pos = snapIfNeeded(event.position, st)
+
+                    when (current.type) {
+                        DrawTool.Freehand -> reduce {
+                            copy(preview = current.copy(pathPoints = current.pathPoints + pos))
+                        }
+                        else -> reduce {
+                            copy(preview = current.copy(endX = pos.x, endY = pos.y))
+                        }
+                    }
+                }
+
+                DrawingEvent.OnDragEnd -> {
+                    val st = state.value
+                    st.preview?.let { p ->
+                        reduce {
+                            copy(
+                                shapes = shapes + p,
+                                preview = null
+                            )
+                        }
+                    }
+                }
+
+                DrawingEvent.OnClear -> reduce { copy(shapes = emptyList(), preview = null) }
+
+                DrawingEvent.OnToggleToolsMenu -> {
+                    postSideEffect(effect = DrawingSideEffect.ToggleToolsMenu)
+                }
+            }
         }
     }
 
-    private fun addShape(shape: Shape) = container.intent {
-        reduce { copy(shapes = state.value.shapes + shape) }
-    }
-
-    private fun removeShape(id: String) = container.intent {
-        reduce { copy(shapes = state.value.shapes.filterNot { it.id == id }) }
-    }
-
-    private  fun calculateCost() = container.intent {
-        val total = calculateCostUseCase(shapes = state.value.shapes)
-        reduce { copy(totalCost = total) }
-        postSideEffect(effect = DrawingSideEffect.ShowMessage(message = "Cost: R${"2.%f".format(total)}"))
-    }
-
-    private fun saveProject() = container.intent {
-        val project = Project(
-            id = UUID.randomUUID().toString(),
-            name = "Project ${System.currentTimeMillis()}",
-            shapes= state.value.shapes,
-            createdAt = System.currentTimeMillis()
-        )
-        saveProjectUseCase(project = project)
-        postSideEffect(effect = DrawingSideEffect.ShowMessage(message = "Project saved!"))
-
-    }
-
-    private fun exportProject() = container.intent {
-        val project = Project(
-            id = UUID.randomUUID().toString(),
-            name = "project",
-            shapes = state.value.shapes,
-            createdAt = System.currentTimeMillis()
-        )
-        exportProjectUseCase(project = project)
+    private fun snapIfNeeded(point: Offset, st: DrawingState): Offset {
+        return if (st.snapToGrid) {
+            val gx = st.gridSizePx
+            val sx = (point.x / gx).toInt() * gx
+            val sy = (point.y / gx).toInt() * gx
+            Offset(sx, sy)
+        } else point
     }
 }
