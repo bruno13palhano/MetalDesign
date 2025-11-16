@@ -3,14 +3,11 @@ package com.bruno13palhano.metaldesign.ui.drawing
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.ClearAll
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.LinearScale
 import androidx.compose.material.icons.outlined.Rectangle
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import com.bruno13palhano.metaldesign.R
 import kotlin.math.hypot
 
@@ -67,7 +64,6 @@ data class DrawingState(
         ToolItem.RectangleItem,
     ),
     val currentTool: DrawTool = DrawTool.Select,
-    val color: Color = Color.Black,
     val gridEnabled: Boolean = true,
     val snapToGrid: Boolean = true,
     val gridSizePx: Float = 40f,
@@ -79,10 +75,12 @@ sealed interface DrawingEvent {
     object OnDragEnd : DrawingEvent
     data class OnToolSelected(val tool: DrawTool) : DrawingEvent
     data object OnClear : DrawingEvent
-    data object OnToggleToolsMenu : DrawingEvent
+    data object OnToggleGrid : DrawingEvent
+    data object OnToggleSnap : DrawingEvent
+    data object OnNavigateBack : DrawingEvent
 }
 
 sealed interface DrawingSideEffect {
     data class ShowMessage(val message: String) : DrawingSideEffect
-    data object ToggleToolsMenu : DrawingSideEffect
+    data object NavigateBack : DrawingSideEffect
 }

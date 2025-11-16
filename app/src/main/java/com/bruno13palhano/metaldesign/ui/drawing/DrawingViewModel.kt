@@ -79,8 +79,16 @@ class DrawingViewModel @AssistedInject constructor(
 
                 DrawingEvent.OnClear -> reduce { copy(shapes = emptyList(), preview = null) }
 
-                DrawingEvent.OnToggleToolsMenu -> {
-                    postSideEffect(effect = DrawingSideEffect.ToggleToolsMenu)
+                DrawingEvent.OnToggleGrid -> {
+                    reduce { copy(gridEnabled = !gridEnabled) }
+                }
+
+                DrawingEvent.OnToggleSnap -> {
+                    reduce { copy(snapToGrid = !snapToGrid) }
+                }
+
+                DrawingEvent.OnNavigateBack -> {
+                    postSideEffect(effect = DrawingSideEffect.NavigateBack)
                 }
             }
         }
