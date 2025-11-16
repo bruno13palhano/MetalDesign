@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">MetalDesign</string>
+    <string name="drawing">Drawing</string>
     <string name="name">Name</string>
     <string name="name_placeholder">Enter name</string>
     <string name="new_project_button">New project button</string>
@@ -10,4 +11,8 @@
     <string name="select">Select</string>
     <string name="tools">Tools</string>
     <string name="clear_all">Clear all</string>
+    <string name="grid">Grid</string>
+    <string name="snap">Snap</string>
+    <string name="navigate_back">Navigate back</string>
+    <string name="options_menu">Options menu</string>
 </resources>
