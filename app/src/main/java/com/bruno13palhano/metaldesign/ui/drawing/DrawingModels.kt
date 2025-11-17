@@ -66,6 +66,7 @@ data class DrawingState(
     val currentTool: DrawTool = DrawTool.Select,
     val gridEnabled: Boolean = true,
     val snapToGrid: Boolean = true,
+    val isVertMenuVisible: Boolean = false,
     val gridSizePx: Float = 40f,
     val scalePxPerMeter: Float = 200f
 )
@@ -77,10 +78,20 @@ sealed interface DrawingEvent {
     data object OnClear : DrawingEvent
     data object OnToggleGrid : DrawingEvent
     data object OnToggleSnap : DrawingEvent
+    data object OnToggleVertMenu : DrawingEvent
+    data object OnOpenMaterials : DrawingEvent
+    data object OnOpenCostSummary : DrawingEvent
     data object OnNavigateBack : DrawingEvent
 }
 
 sealed interface DrawingSideEffect {
     data class ShowMessage(val message: String) : DrawingSideEffect
+    data object NavigateToMaterials : DrawingSideEffect
+    data object NavigateToCostSummary : DrawingSideEffect
     data object NavigateBack : DrawingSideEffect
+}
+
+enum class DrawingVertMenuOptions {
+    NAVIGATE_TO_MATERIALS,
+    NAVIGATE_TO_COST_SUMMARY
 }

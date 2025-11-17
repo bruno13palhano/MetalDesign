@@ -59,9 +59,7 @@ class DrawingViewModel @AssistedInject constructor(
                         DrawTool.Freehand -> reduce {
                             copy(preview = current.copy(pathPoints = current.pathPoints + pos))
                         }
-                        else -> reduce {
-                            copy(preview = current.copy(endX = pos.x, endY = pos.y))
-                        }
+                        else -> reduce { copy(preview = current.copy(endX = pos.x, endY = pos.y)) }
                     }
                 }
 
@@ -79,12 +77,18 @@ class DrawingViewModel @AssistedInject constructor(
 
                 DrawingEvent.OnClear -> reduce { copy(shapes = emptyList(), preview = null) }
 
-                DrawingEvent.OnToggleGrid -> {
-                    reduce { copy(gridEnabled = !gridEnabled) }
+                DrawingEvent.OnToggleGrid -> { reduce { copy(gridEnabled = !gridEnabled) } }
+
+                DrawingEvent.OnToggleSnap -> { reduce { copy(snapToGrid = !snapToGrid) } }
+
+                DrawingEvent.OnToggleVertMenu -> { reduce { copy(isVertMenuVisible = !isVertMenuVisible) } }
+
+                DrawingEvent.OnOpenMaterials -> {
+                    postSideEffect(effect = DrawingSideEffect.NavigateToMaterials)
                 }
 
-                DrawingEvent.OnToggleSnap -> {
-                    reduce { copy(snapToGrid = !snapToGrid) }
+                DrawingEvent.OnOpenCostSummary -> {
+                    postSideEffect(effect = DrawingSideEffect.NavigateToCostSummary)
                 }
 
                 DrawingEvent.OnNavigateBack -> {

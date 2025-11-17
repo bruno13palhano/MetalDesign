@@ -16,12 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.ClearAll
-import androidx.compose.material.icons.outlined.Draw
-import androidx.compose.material.icons.outlined.LinearScale
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Rectangle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bruno13palhano.metaldesign.R
 import com.bruno13palhano.metaldesign.ui.factory.ViewModelFactoryEntryPoint
 import com.bruno13palhano.metaldesign.ui.factory.assistedViewModel
+import com.bruno13palhano.metaldesign.ui.shared.VertMenu
 import com.bruno13palhano.metaldesign.ui.shared.rememberFlowWithLifecycle
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -90,6 +87,14 @@ fun DrawingScreen(
                     }
                 }
 
+                DrawingSideEffect.NavigateToMaterials -> {
+                    scope.launch { onOpenMaterials() }
+                }
+
+                DrawingSideEffect.NavigateToCostSummary -> {
+                    scope.launch { onOpenCostSummary() }
+                }
+
                 DrawingSideEffect.NavigateBack -> {
                     scope.launch { onBack() }
                 }
@@ -111,6 +116,11 @@ fun DrawingContent(
     state: DrawingState,
     onEvent: (event: DrawingEvent) -> Unit
 ) {
+    val items = mapOf(
+        DrawingVertMenuOptions.NAVIGATE_TO_MATERIALS to stringResource(id = R.string.materials),
+        DrawingVertMenuOptions.NAVIGATE_TO_COST_SUMMARY to stringResource(id = R.string.cost_summary)
+    )
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -124,10 +134,26 @@ fun DrawingContent(
                     }
                 },
                 actions = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = { onEvent(DrawingEvent.OnToggleVertMenu) }) {
                         Icon(
                             imageVector = Icons.Outlined.MoreVert,
                             contentDescription = stringResource(id = R.string.options_menu)
+                        )
+
+                        VertMenu(
+                            items = items,
+                            expanded = state.isVertMenuVisible,
+                            onDismissRequest = { onEvent(DrawingEvent.OnToggleVertMenu) },
+                            onItemClick = { option ->
+                                when (option) {
+                                    DrawingVertMenuOptions.NAVIGATE_TO_MATERIALS -> {
+                                        onEvent(DrawingEvent.OnOpenMaterials)
+                                    }
+                                    DrawingVertMenuOptions.NAVIGATE_TO_COST_SUMMARY -> {
+                                        onEvent(DrawingEvent.OnOpenCostSummary)
+                                    }
+                                }
+                            }
                         )
                     }
                 }
@@ -137,6 +163,7 @@ fun DrawingContent(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             DrawingToolBar(
+                tools = state.tools,
                 currentTool = state.currentTool,
                 gridEnabled = state.gridEnabled,
                 snapEnabled = state.snapToGrid,
@@ -250,10 +277,11 @@ fun DrawingContent(
 
 @Composable
 fun DrawingToolBar(
+    tools: List<ToolItem>,
     currentTool: DrawTool,
     gridEnabled: Boolean,
     snapEnabled: Boolean,
-    onToolSelected: (DrawTool) -> Unit,
+    onToolSelected: (drawTool: DrawTool) -> Unit,
     onToggleGrid: () -> Unit,
     onToggleSnap: () -> Unit,
     onClear: () -> Unit
@@ -274,35 +302,15 @@ fun DrawingToolBar(
             verticalAlignment = Alignment.CenterVertically
 
         ) {
-            ToolButton(
-                selected = currentTool == DrawTool.Select,
-                icon = Icons.Outlined.ArrowUpward,
-                label = stringResource(id = R.string.select),
-                onClick = { onToolSelected(DrawTool.Select) }
-            )
-
-            ToolButton(
-                selected = currentTool == DrawTool.Freehand,
-                icon = Icons.Outlined.Draw,
-                label = stringResource(id = R.string.freehand),
-                onClick = { onToolSelected(DrawTool.Freehand) }
-            )
-
-            ToolButton(
-                selected = currentTool == DrawTool.Line,
-                icon = Icons.Outlined.LinearScale,
-                label = stringResource(id = R.string.line),
-                onClick = { onToolSelected(DrawTool.Line) }
-            )
-
-            ToolButton(
-                selected = currentTool == DrawTool.Rectangle,
-                icon = Icons.Outlined.Rectangle,
-                label = stringResource(id = R.string.rectangle),
-                onClick = { onToolSelected(DrawTool.Rectangle) }
-            )
+            tools.forEach { tool ->
+                ToolButton(
+                    selected = currentTool == tool.drawTool,
+                    icon = tool.icon,
+                    label = stringResource(id = tool.name),
+                    onClick = { onToolSelected(tool.drawTool) }
+                )
+            }
         }
-
 
         Row(
             modifier = Modifier.weight(1f),
@@ -379,7 +387,7 @@ private fun DrawingPreview() {
     MaterialTheme {
         DrawingContent(
             snackbarHostState = SnackbarHostState(),
-            state = DrawingState(),
+            state = DrawingState(isVertMenuVisible = true),
             onEvent = {}
         )
     }
