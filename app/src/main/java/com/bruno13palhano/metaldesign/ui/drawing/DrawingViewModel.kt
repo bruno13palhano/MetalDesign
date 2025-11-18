@@ -23,79 +23,99 @@ class DrawingViewModel @AssistedInject constructor(
     )
 
     fun onEvent(event: DrawingEvent) {
-        container.intent {
-            when (event) {
-                is DrawingEvent.OnToolSelected -> reduce { copy(currentTool = event.tool) }
+         when (event) {
+             is DrawingEvent.OnToolSelected -> toolSelected(tool = event.tool)
+             is DrawingEvent.OnDragStart -> dragStart(position = event.position)
+             is DrawingEvent.OnDrag -> drag(position = event.position)
+             DrawingEvent.OnDragEnd -> dragEnd()
+             DrawingEvent.OnClear -> clear()
+             DrawingEvent.OnToggleGrid -> toggleGrid()
+             DrawingEvent.OnToggleSnap -> toggleSnap()
+             DrawingEvent.OnToggleVertMenu -> toggleVertMenu()
+             DrawingEvent.OnOpenMaterials -> openMaterials()
+             DrawingEvent.OnOpenCostSummary -> openCostSummary()
+             DrawingEvent.OnNavigateBack -> navigateBack()
+         }
+    }
 
-                is DrawingEvent.OnDragStart -> {
-                    val st = state.value
-                    val start = snapIfNeeded(event.position, st)
+    private fun toolSelected(tool: DrawTool) = container.intent {
+        reduce { copy(currentTool = tool) }
+    }
 
-                    val newShape = when (st.currentTool) {
-                        DrawTool.Freehand -> PresentationShape(
-                            id = UUID.randomUUID().toString(),
-                            type = DrawTool.Freehand,
-                            pathPoints = listOf(start)
-                        )
-                        else -> PresentationShape(
-                            id = UUID.randomUUID().toString(),
-                            type = st.currentTool,
-                            startX = start.x,
-                            startY = start.y,
-                            endX = start.x,
-                            endY = start.y
-                        )
-                    }
+    private fun dragStart(position: Offset) = container.intent {
+        val st = state.value
+        val start = snapIfNeeded(position, st)
 
-                    reduce { copy(preview = newShape) }
-                }
+        val newShape = when (st.currentTool) {
+            DrawTool.Freehand -> PresentationShape(
+                id = UUID.randomUUID().toString(),
+                type = DrawTool.Freehand,
+                pathPoints = listOf(start)
+            )
+            else -> PresentationShape(
+                id = UUID.randomUUID().toString(),
+                type = st.currentTool,
+                startX = start.x,
+                startY = start.y,
+                endX = start.x,
+                endY = start.y
+            )
+        }
 
-                is DrawingEvent.OnDrag -> {
-                    val st = state.value
-                    val current = st.preview ?: return@intent
-                    val pos = snapIfNeeded(event.position, st)
+        reduce { copy(preview = newShape) }
+    }
 
-                    when (current.type) {
-                        DrawTool.Freehand -> reduce {
-                            copy(preview = current.copy(pathPoints = current.pathPoints + pos))
-                        }
-                        else -> reduce { copy(preview = current.copy(endX = pos.x, endY = pos.y)) }
-                    }
-                }
+    private fun drag(position: Offset) = container.intent {
+        val st = state.value
+        val current = st.preview ?: return@intent
+        val pos = snapIfNeeded(position, st)
 
-                DrawingEvent.OnDragEnd -> {
-                    val st = state.value
-                    st.preview?.let { p ->
-                        reduce {
-                            copy(
-                                shapes = shapes + p,
-                                preview = null
-                            )
-                        }
-                    }
-                }
+        when (current.type) {
+            DrawTool.Freehand -> reduce {
+                copy(preview = current.copy(pathPoints = current.pathPoints + pos))
+            }
+            else -> reduce { copy(preview = current.copy(endX = pos.x, endY = pos.y)) }
+        }
+    }
 
-                DrawingEvent.OnClear -> reduce { copy(shapes = emptyList(), preview = null) }
-
-                DrawingEvent.OnToggleGrid -> { reduce { copy(gridEnabled = !gridEnabled) } }
-
-                DrawingEvent.OnToggleSnap -> { reduce { copy(snapToGrid = !snapToGrid) } }
-
-                DrawingEvent.OnToggleVertMenu -> { reduce { copy(isVertMenuVisible = !isVertMenuVisible) } }
-
-                DrawingEvent.OnOpenMaterials -> {
-                    postSideEffect(effect = DrawingSideEffect.NavigateToMaterials)
-                }
-
-                DrawingEvent.OnOpenCostSummary -> {
-                    postSideEffect(effect = DrawingSideEffect.NavigateToCostSummary)
-                }
-
-                DrawingEvent.OnNavigateBack -> {
-                    postSideEffect(effect = DrawingSideEffect.NavigateBack)
-                }
+    private fun dragEnd() = container.intent {
+        val st = state.value
+        st.preview?.let { p ->
+            reduce {
+                copy(
+                    shapes = shapes + p,
+                    preview = null
+                )
             }
         }
+    }
+
+    private fun clear() = container.intent {
+        reduce { copy(shapes = emptyList(), preview = null) }
+    }
+
+    private fun toggleGrid() = container.intent {
+        reduce { copy(gridEnabled = !gridEnabled) }
+    }
+
+    private fun toggleSnap() = container.intent {
+        reduce { copy(snapToGrid = !snapToGrid) }
+    }
+
+    private fun toggleVertMenu() = container.intent {
+        reduce { copy(isVertMenuVisible = !isVertMenuVisible) }
+    }
+
+    private fun openMaterials() = container.intent {
+        postSideEffect(effect = DrawingSideEffect.NavigateToMaterials)
+    }
+
+    private fun openCostSummary() = container.intent {
+        postSideEffect(effect = DrawingSideEffect.NavigateToCostSummary)
+    }
+
+    private fun navigateBack() = container.intent {
+        postSideEffect(effect = DrawingSideEffect.NavigateBack)
     }
 
     private fun snapIfNeeded(point: Offset, st: DrawingState): Offset {
