@@ -3,13 +3,20 @@ package com.bruno13palhano.metaldesign.ui.drawing
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bruno13palhano.data.model.Material
+import com.bruno13palhano.data.model.Project
+import com.bruno13palhano.data.model.Shape
+import com.bruno13palhano.data.model.ShapeType
 import com.bruno13palhano.data.usecase.CalculateCostUseCase
 import com.bruno13palhano.data.usecase.ExportProjectUseCase
 import com.bruno13palhano.data.usecase.SaveProjectUseCase
 import com.bruno13palhano.metaldesign.ui.shared.Container
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.Dispatchers
 import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.hypot
 
 class DrawingViewModel @AssistedInject constructor(
     private val saveProjectUseCase: SaveProjectUseCase,
@@ -22,6 +29,13 @@ class DrawingViewModel @AssistedInject constructor(
         scope = viewModelScope
     )
 
+    private val defaultMaterial = Material(
+        id = "steel",
+        name = "Steel",
+        pricePerKg = 5.5,
+        density = 7850.0
+    )
+
     fun onEvent(event: DrawingEvent) {
          when (event) {
              is DrawingEvent.OnToolSelected -> toolSelected(tool = event.tool)
@@ -32,10 +46,55 @@ class DrawingViewModel @AssistedInject constructor(
              DrawingEvent.OnToggleGrid -> toggleGrid()
              DrawingEvent.OnToggleSnap -> toggleSnap()
              DrawingEvent.OnToggleVertMenu -> toggleVertMenu()
+             DrawingEvent.OnCalculateCost -> calculateCost()
+             DrawingEvent.OnExportProject -> exportProject()
+             DrawingEvent.OnSaveProject -> saveProject()
              DrawingEvent.OnOpenMaterials -> openMaterials()
              DrawingEvent.OnOpenCostSummary -> openCostSummary()
              DrawingEvent.OnNavigateBack -> navigateBack()
          }
+    }
+
+    private fun calculateCost() = container.intent(dispatcher = Dispatchers.IO) {
+        val state = state.value
+        val shapes = state.shapes.map { it.toDomainShape() }
+
+        val cost = calculateCostUseCase(shapes = shapes)
+        postSideEffect(effect = DrawingSideEffect.ShowCost(cost))
+    }
+
+    private fun exportProject() = container.intent {
+       val state = state.value
+        state.currentProject?.let { p ->
+            val shapes = state.shapes.map { it.toDomainShape() }
+            val project = Project(
+                id = p.id,
+                name = p.name,
+                shapes = shapes,
+                createdAt = p.createdAt
+            )
+
+            val json = exportProjectUseCase(project)
+            postSideEffect(effect = DrawingSideEffect.ExportJson(json))
+        }
+    }
+
+    private fun saveProject() = container.intent {
+        val shapes = state.value.shapes.map { it.toDomainShape() }
+
+        val project = Project(
+            id = state.value.currentProject?.id ?: UUID.randomUUID().toString(),
+            name = state.value.currentProject?.name ?: "",
+            shapes = shapes,
+            createdAt = System.currentTimeMillis()
+        )
+
+        try {
+            saveProjectUseCase(project)
+            postSideEffect(effect = DrawingSideEffect.ShowMessage(message = "Success"))
+        } catch (_: Exception) {
+            postSideEffect(effect = DrawingSideEffect.ShowMessage(message = "Error"))
+        }
     }
 
     private fun toolSelected(tool: DrawTool) = container.intent {
@@ -126,5 +185,67 @@ class DrawingViewModel @AssistedInject constructor(
         val sy = (point.y / gx).toInt() * gx
 
         return Offset(sx, sy)
+    }
+
+    private fun PresentationShape.toDomainShape(material: Material = defaultMaterial): Shape {
+        val scale = 200.0
+
+        return when (type) {
+            DrawTool.Line -> {
+                val widthMeters = hypot(
+                    (endX - startX).toDouble(),
+                    (endY - startY).toDouble()
+                ) / scale
+
+                Shape(
+                    type = ShapeType.LINE,
+                    width = widthMeters,
+                    height = 0.0,
+                    thickness = thicknessMeters,
+                    material = material
+                )
+            }
+
+            DrawTool.Rectangle -> {
+                val widthMeters = abs(endX - startX) / scale
+                val heightMeters = abs(endY - startY) / scale
+
+                Shape(
+                    type = ShapeType.RECTANGLE,
+                    width = widthMeters,
+                    height = heightMeters,
+                    thickness = thicknessMeters,
+                    material = material
+                )
+            }
+
+            DrawTool.Freehand -> {
+                if (pathPoints.isEmpty()) {
+                    Shape(
+                        type = ShapeType.FREEHAND,
+                        width = 0.0,
+                        height = 0.0,
+                        thickness = thicknessMeters,
+                        material = material
+                    )
+                } else {
+                    val xs = pathPoints.map { it.x }
+                    val ys = pathPoints.map { it.y }
+
+                    val widthMeters = (xs.max() - xs.min()) / scale
+                    val heightMeters = (ys.max() - ys.min()) / scale
+
+                    Shape(
+                        type = ShapeType.FREEHAND,
+                        width = widthMeters,
+                        height = heightMeters,
+                        thickness = thicknessMeters,
+                        material = material
+                    )
+                }
+            }
+
+            else -> throw IllegalArgumentException("The tool does not exist: $type")
+        }
     }
 }
