@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.LinearScale
 import androidx.compose.material.icons.outlined.Rectangle
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.bruno13palhano.data.model.Project
 import com.bruno13palhano.metaldesign.R
 import kotlin.math.hypot
 
@@ -54,6 +55,7 @@ data class PresentationShape(
 enum class DrawTool { Line, Freehand, Rectangle, Select, Clear }
 
 data class DrawingState(
+    val currentProject: Project? = null,
     val shapes: List<PresentationShape> = emptyList(),
     val preview: PresentationShape? = null,
     val selectedShapeId: String? = null,
@@ -79,6 +81,9 @@ sealed interface DrawingEvent {
     data object OnToggleGrid : DrawingEvent
     data object OnToggleSnap : DrawingEvent
     data object OnToggleVertMenu : DrawingEvent
+    data object OnSaveProject : DrawingEvent
+    data object OnExportProject : DrawingEvent
+    data object OnCalculateCost : DrawingEvent
     data object OnOpenMaterials : DrawingEvent
     data object OnOpenCostSummary : DrawingEvent
     data object OnNavigateBack : DrawingEvent
@@ -86,6 +91,8 @@ sealed interface DrawingEvent {
 
 sealed interface DrawingSideEffect {
     data class ShowMessage(val message: String) : DrawingSideEffect
+    data class ExportJson(val json: String) : DrawingSideEffect
+    data class ShowCost(val value: Double) : DrawingSideEffect
     data object NavigateToMaterials : DrawingSideEffect
     data object NavigateToCostSummary : DrawingSideEffect
     data object NavigateBack : DrawingSideEffect
