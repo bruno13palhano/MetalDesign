@@ -17,4 +17,5 @@
     <string name="snap">Snap</string>
     <string name="navigate_back">Navigate back</string>
     <string name="options_menu">Options menu</string>
+    <string name="total_cost">Total cost</string>
 </resources>
