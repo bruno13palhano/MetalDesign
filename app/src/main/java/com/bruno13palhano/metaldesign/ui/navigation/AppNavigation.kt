@@ -10,6 +10,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
+import com.bruno13palhano.metaldesign.ui.drawing.DrawingScreen
+import com.bruno13palhano.metaldesign.ui.home.HomeScreen
 import kotlinx.serialization.Serializable
 
 @Composable
@@ -28,19 +30,27 @@ fun AppNavigation(
         onBack = { navBackStack.removeLastOrNull() }
     ) { key ->
         when (key) {
-            Home -> NavEntry(key = key) { entry ->
+            Home -> NavEntry(key = key) {
+                HomeScreen(
+                    onOpenProject = { id ->
+                        navBackStack.add(Drawing(id = id))
+                    }
+                )
+            }
+
+            is Drawing -> NavEntry(key = key) {
+                DrawingScreen(
+                    onOpenMaterials = {},
+                    onOpenCostSummary = {},
+                    onBack = { navBackStack.removeLastOrNull() }
+                )
+            }
+
+            is Materials -> NavEntry(key = key) {
 
             }
 
-            is Drawing -> NavEntry(key = key) { entry ->
-
-            }
-
-            is Materials -> NavEntry(key = key) { entry ->
-
-            }
-
-            is CostSummary -> NavEntry(key = key) { entry ->
+            is CostSummary -> NavEntry(key = key) {
                 
             }
 
