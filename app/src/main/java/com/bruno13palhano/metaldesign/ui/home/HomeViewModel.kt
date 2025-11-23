@@ -68,6 +68,10 @@ class HomeViewModel @AssistedInject constructor(
         )
 
         saveProjectUseCase(project = project)
+
+        postSideEffect(effect = HomeSideEffect.NavigateToProject(id = project.id))
+
+        reduce { copy(isNewProjectDialogVisible = false, newProjectName = "") }
     }
 
     private fun openProject(id: String) = container.intent {
