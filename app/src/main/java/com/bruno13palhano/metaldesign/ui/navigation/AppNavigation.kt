@@ -40,6 +40,7 @@ fun AppNavigation(
 
             is Drawing -> NavEntry(key = key) {
                 DrawingScreen(
+                    id = key.id,
                     onOpenMaterials = {},
                     onOpenCostSummary = {},
                     onBack = { navBackStack.removeLastOrNull() }

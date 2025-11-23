@@ -1,5 +1,8 @@
 package com.bruno13palhano.metaldesign.ui.drawing
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -29,6 +32,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,9 +46,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bruno13palhano.metaldesign.R
 import com.bruno13palhano.metaldesign.ui.factory.ViewModelFactoryEntryPoint
@@ -65,6 +73,7 @@ fun DrawingScreen(
             entryPoint.drawingViewModelFactory().create(state = state)
         }
     ),
+    id: String,
     onOpenMaterials: () -> Unit,
     onOpenCostSummary: () -> Unit,
     onBack: () -> Unit
@@ -74,14 +83,53 @@ fun DrawingScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val totalCostMessage = stringResource(id = R.string.total_cost)
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                viewModel.onEvent(event = DrawingEvent.OnSaveProject)
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer = observer)
+
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer = observer) }
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        uri?.let {
+            context.contentResolver.openOutputStream(it)?.let { stream ->
+                viewModel.onEvent(event = DrawingEvent.OnExportProject(stream = stream))
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
+        viewModel.onEvent(event = DrawingEvent.OnLoadCurrentProject(id = id))
         sideEffect.collect { effect ->
             when (effect) {
                 is DrawingSideEffect.ShowMessage -> {
                     scope.launch {
                         snackbarHostState.showSnackbar(
                             message = effect.message,
+                            withDismissAction = true
+                        )
+                    }
+                }
+
+                is DrawingSideEffect.ExportJson -> {
+                    exportLauncher.launch("project.json")
+                }
+
+                is DrawingSideEffect.ShowCost -> {
+                    scope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = "$totalCostMessage ${effect.value}".format(".%f"),
                             withDismissAction = true
                         )
                     }
@@ -124,7 +172,7 @@ fun DrawingContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(id = R.string.drawing)) },
+                title = { Text(text = stringResource(id = R.string.drawing) + " - ${state.currentProject?.name}") },
                 navigationIcon = {
                     IconButton(onClick = { onEvent(DrawingEvent.OnNavigateBack) }) {
                         Icon(
