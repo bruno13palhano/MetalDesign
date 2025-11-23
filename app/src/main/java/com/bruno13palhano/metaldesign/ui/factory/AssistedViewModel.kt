@@ -21,10 +21,11 @@ inline fun <reified VM : ViewModel, S : Any, EP : Any> assistedViewModel(
         val ep = EntryPointAccessors.fromApplication(context, entryPoint)
         val viewModel = factorySelector(ep, state)
 
-        val factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = viewModel as T
-        }
+        val factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T = viewModel as T
+            }
 
         ViewModelProvider(viewModelStoreOwner, factory)[VM::class.java]
     }

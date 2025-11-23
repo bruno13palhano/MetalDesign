@@ -1,7 +1,7 @@
 package com.bruno13palhano.data.model
 
-import kotlinx.serialization.Serializable
 import java.util.UUID
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class Shape(
@@ -15,5 +15,5 @@ data class Shape(
     val height: Double,
     val thickness: Double = 0.2,
     val material: Material,
-    val pathPoints: List<Pair<Double, Double>> = emptyList()
+    val pathPoints: List<Pair<Double, Double>> = emptyList(),
 )

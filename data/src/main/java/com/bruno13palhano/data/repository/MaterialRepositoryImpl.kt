@@ -5,18 +5,17 @@ import com.bruno13palhano.data.local.entity.MaterialEntity
 import com.bruno13palhano.data.model.Material
 import jakarta.inject.Inject
 
-internal class MaterialRepositoryImpl @Inject constructor(
-    private val dao: MaterialDao
-) : MaterialRepository {
-    override suspend fun getAllMaterials(): List<Material> {
-        return dao.getAll().map {
-            Material(
-                id = it.id,
-                name = it.name,
-                pricePerKg = it.pricePerKg,
-                density = it.density,
-            )
-        }
+internal class MaterialRepositoryImpl
+@Inject
+constructor(private val dao: MaterialDao) :
+    MaterialRepository {
+    override suspend fun getAllMaterials(): List<Material> = dao.getAll().map {
+        Material(
+            id = it.id,
+            name = it.name,
+            pricePerKg = it.pricePerKg,
+            density = it.density,
+        )
     }
 
     override suspend fun insertMaterial(material: Material) {
@@ -26,7 +25,7 @@ internal class MaterialRepositoryImpl @Inject constructor(
                 name = material.name,
                 pricePerKg = material.pricePerKg,
                 density = material.density,
-            )
+            ),
         )
     }
 
@@ -37,7 +36,7 @@ internal class MaterialRepositoryImpl @Inject constructor(
                 name = material.name,
                 pricePerKg = material.pricePerKg,
                 density = material.density,
-            )
+            ),
         )
     }
 

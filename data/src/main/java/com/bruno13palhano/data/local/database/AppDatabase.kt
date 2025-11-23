@@ -13,9 +13,10 @@ import com.bruno13palhano.data.local.entity.ProjectEntity
         MaterialEntity::class,
     ],
     version = 1,
-    exportSchema = false
+    exportSchema = false,
 )
 internal abstract class AppDatabase : RoomDatabase() {
     abstract fun projectDao(): ProjectDao
+
     abstract fun materialDao(): MaterialDao
 }

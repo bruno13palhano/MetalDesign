@@ -10,11 +10,11 @@ fun <T> VertMenu(
     items: Map<T, String>,
     expanded: Boolean,
     onDismissRequest: () -> Unit,
-    onItemClick: (key: T) -> Unit
+    onItemClick: (key: T) -> Unit,
 ) {
     DropdownMenu(
         expanded = expanded,
-        onDismissRequest = onDismissRequest
+        onDismissRequest = onDismissRequest,
     ) {
         items.forEach { item ->
             DropdownMenuItem(
@@ -22,7 +22,7 @@ fun <T> VertMenu(
                 onClick = {
                     onItemClick(item.key)
                     onDismissRequest()
-                }
+                },
             )
         }
     }

@@ -5,5 +5,5 @@ enum class ShapeType {
     CIRCLE,
     LINE,
     FREEHAND,
-    CUSTOM
+    CUSTOM,
 }

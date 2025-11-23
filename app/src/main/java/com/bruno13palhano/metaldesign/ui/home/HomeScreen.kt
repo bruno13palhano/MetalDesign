@@ -59,14 +59,15 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
-    viewModel: HomeViewModel = assistedViewModel(
-        state = HomeState(),
-        entryPoint = ViewModelFactoryEntryPoint::class.java,
-        factorySelector = { entryPoint, state ->
-            entryPoint.homeViewModelFactory().create(state = state)
-        }
-    ),
-    onOpenProject: (id: String) -> Unit
+    viewModel: HomeViewModel =
+        assistedViewModel(
+            state = HomeState(),
+            entryPoint = ViewModelFactoryEntryPoint::class.java,
+            factorySelector = { entryPoint, state ->
+                entryPoint.homeViewModelFactory().create(state = state)
+            },
+        ),
+    onOpenProject: (id: String) -> Unit,
 ) {
     val state by viewModel.container.state.collectAsStateWithLifecycle()
     val sideEffect = rememberFlowWithLifecycle(flow = viewModel.container.sideEffect)
@@ -88,7 +89,7 @@ fun HomeScreen(
                     scope.launch {
                         snackbarHostState.showSnackbar(
                             message = invalidFieldMessage,
-                            withDismissAction = true
+                            withDismissAction = true,
                         )
                     }
                 }
@@ -109,49 +110,52 @@ fun HomeScreen(
 fun HomeContent(
     snackbarHostState: SnackbarHostState,
     state: HomeState,
-    onEvent: (event: HomeEvent) -> Unit
+    onEvent: (event: HomeEvent) -> Unit,
 ) {
     Scaffold(
         modifier = Modifier.testTag("HomeScreen"),
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(id = R.string.app_name)) }
+                title = { Text(text = stringResource(id = R.string.app_name)) },
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 modifier = Modifier.testTag("HomeFab"),
-                onClick = { onEvent(HomeEvent.ToggleNewProjectDialog) }
+                onClick = { onEvent(HomeEvent.ToggleNewProjectDialog) },
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
-                    contentDescription = stringResource(id = R.string.new_project_button)
+                    contentDescription = stringResource(id = R.string.new_project_button),
                 )
             }
         },
         snackbarHost = {
             SnackbarHost(
                 modifier = Modifier.testTag("SnackbarHost"),
-                hostState = snackbarHostState
+                hostState = snackbarHostState,
             )
-        }
+        },
     ) {
         LazyColumn(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .padding(it)
                 .testTag("ProjectList"),
-            contentPadding = PaddingValues(4.dp)
+            contentPadding = PaddingValues(4.dp),
         ) {
-            items(items = state.projects, key = { project -> project.id} ) { project ->
+            items(items = state.projects, key = { project -> project.id }) { project ->
                 ElevatedCard(
-                    onClick = {onEvent(HomeEvent.OpenProject(id = project.id))},
-                    modifier = Modifier.padding(4.dp)
+                    onClick = { onEvent(HomeEvent.OpenProject(id = project.id)) },
+                    modifier =
+                    Modifier
+                        .padding(4.dp)
                         .fillMaxWidth()
-                        .testTag("ProjectListItem")
+                        .testTag("ProjectListItem"),
                 ) {
                     Text(
                         modifier = Modifier.padding(16.dp),
-                        text = project.name
+                        text = project.name,
                     )
                 }
             }
@@ -164,7 +168,7 @@ fun HomeContent(
                     onEvent(HomeEvent.UpdateNewProjectName(name = name))
                 },
                 onConfirm = { onEvent(HomeEvent.NewProject) },
-                onDismissRequest = { onEvent(HomeEvent.ToggleNewProjectDialog) }
+                onDismissRequest = { onEvent(HomeEvent.ToggleNewProjectDialog) },
             )
         }
     }
@@ -177,26 +181,28 @@ private fun NewProjectInputDialog(
     name: String,
     onNameChange: (name: String) -> Unit,
     onConfirm: () -> Unit,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
 ) {
     BasicAlertDialog(onDismissRequest = onDismissRequest) {
         Surface(
             modifier = modifier.wrapContentWidth().wrapContentHeight(),
             shape = MaterialTheme.shapes.large,
-            tonalElevation = AlertDialogDefaults.TonalElevation
+            tonalElevation = AlertDialogDefaults.TonalElevation,
         ) {
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState()),
             ) {
                 Text(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
-                    text = stringResource(id = R.string.new_project)
+                    text = stringResource(id = R.string.new_project),
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 OutlinedTextField(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .padding(8.dp)
                         .fillMaxWidth()
                         .clearFocusOnKeyboardDismiss(),
@@ -210,23 +216,26 @@ private fun NewProjectInputDialog(
                     },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { defaultKeyboardAction(imeAction = ImeAction.Done) })
+                    keyboardActions = KeyboardActions(onDone = {
+                        defaultKeyboardAction(imeAction = ImeAction.Done)
+                    }),
                 )
                 Row(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .padding(top = 16.dp, end = 8.dp)
                         .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.End,
                 ) {
                     Button(
                         modifier = Modifier.padding(end = 4.dp),
-                        onClick = onDismissRequest
+                        onClick = onDismissRequest,
                     ) {
                         Text(text = stringResource(id = R.string.cancel))
                     }
                     Button(
                         modifier = Modifier.padding(start = 4.dp),
-                        onClick = onConfirm
+                        onClick = onConfirm,
                     ) {
                         Text(text = stringResource(id = R.string.ok))
                     }
@@ -241,14 +250,14 @@ private fun NewProjectInputDialog(
 private fun HomePreview() {
     val projects: MutableList<Project> = mutableListOf()
 
-    for (i in 1 .. 14) {
+    for (i in 1..14) {
         projects.add(
             Project(
                 id = i.toString(),
                 name = "Gate $i",
                 shapes = listOf(),
-                createdAt = 1L
-            )
+                createdAt = 1L,
+            ),
         )
     }
 
@@ -256,7 +265,7 @@ private fun HomePreview() {
         HomeContent(
             snackbarHostState = SnackbarHostState(),
             state = HomeState(projects = projects, isNewProjectDialogVisible = false),
-            onEvent = {}
+            onEvent = {},
         )
     }
 }

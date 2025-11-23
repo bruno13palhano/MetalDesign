@@ -2,22 +2,23 @@ package com.bruno13palhano.metaldesign.ui.materials
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bruno13palhano.domain.model.Material
-import com.bruno13palhano.domain.repository.MaterialRepository
+import com.bruno13palhano.data.model.Material
+import com.bruno13palhano.data.repository.MaterialRepository
 import com.bruno13palhano.metaldesign.ui.shared.Container
 import dagger.assisted.Assisted
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dagger.assisted.AssistedInject
 
-@HiltViewModel
-class MaterialsViewModel @Inject constructor(
+class MaterialsViewModel
+@AssistedInject
+constructor(
     private val repository: MaterialRepository,
-    @Assisted private val initialState: MaterialsState
+    @Assisted private val initialState: MaterialsState,
 ) : ViewModel() {
-    val container = Container<MaterialsState, Unit>(
-        initialSTATE = initialState,
-        scope = viewModelScope
-    )
+    val container =
+        Container<MaterialsState, Unit>(
+            initialSTATE = initialState,
+            scope = viewModelScope,
+        )
 
     fun onEvent(event: MaterialsEvent) {
         when (event) {

@@ -5,10 +5,6 @@ import androidx.room.Room
 import com.bruno13palhano.data.local.dao.MaterialDao
 import com.bruno13palhano.data.local.dao.ProjectDao
 import com.bruno13palhano.data.local.database.AppDatabase
-import com.bruno13palhano.data.repository.MaterialRepositoryImpl
-import com.bruno13palhano.data.repository.ProjectRepositoryImpl
-import com.bruno13palhano.data.repository.MaterialRepository
-import com.bruno13palhano.data.repository.ProjectRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,12 +17,12 @@ import javax.inject.Singleton
 internal object AppModule {
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): AppDatabase = Room.databaseBuilder(
-        context = context,
-        klass = AppDatabase::class.java,
-        name = "metal_design_db",
-    )
-        .fallbackToDestructiveMigration(false)
+    fun provideDatabase(@ApplicationContext context: Context): AppDatabase = Room
+        .databaseBuilder(
+            context = context,
+            klass = AppDatabase::class.java,
+            name = "metal_design_db",
+        ).fallbackToDestructiveMigration(false)
         .build()
 
     @Provides

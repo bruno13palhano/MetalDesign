@@ -17,43 +17,46 @@ import kotlinx.serialization.Serializable
 @Composable
 fun AppNavigation(
     modifier: Modifier = Modifier,
-    navBackStack: NavBackStack = rememberNavBackStack(Home)
+    navBackStack: NavBackStack = rememberNavBackStack(Home),
 ) {
     NavDisplay(
         modifier = modifier,
-        entryDecorators = listOf(
+        entryDecorators =
+        listOf(
             rememberSceneSetupNavEntryDecorator(),
             rememberSavedStateNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
+            rememberViewModelStoreNavEntryDecorator(),
         ),
         backStack = navBackStack,
-        onBack = { navBackStack.removeLastOrNull() }
+        onBack = { navBackStack.removeLastOrNull() },
     ) { key ->
         when (key) {
-            Home -> NavEntry(key = key) {
-                HomeScreen(
-                    onOpenProject = { id ->
-                        navBackStack.add(Drawing(id = id))
-                    }
-                )
-            }
+            Home ->
+                NavEntry(key = key) {
+                    HomeScreen(
+                        onOpenProject = { id ->
+                            navBackStack.add(Drawing(id = id))
+                        },
+                    )
+                }
 
-            is Drawing -> NavEntry(key = key) {
-                DrawingScreen(
-                    id = key.id,
-                    onOpenMaterials = {},
-                    onOpenCostSummary = {},
-                    onBack = { navBackStack.removeLastOrNull() }
-                )
-            }
+            is Drawing ->
+                NavEntry(key = key) {
+                    DrawingScreen(
+                        id = key.id,
+                        onOpenMaterials = {},
+                        onOpenCostSummary = {},
+                        onBack = { navBackStack.removeLastOrNull() },
+                    )
+                }
 
-            is Materials -> NavEntry(key = key) {
+            is Materials ->
+                NavEntry(key = key) {
+                }
 
-            }
-
-            is CostSummary -> NavEntry(key = key) {
-                
-            }
+            is CostSummary ->
+                NavEntry(key = key) {
+                }
 
             else -> {
                 error("Unknown route: $key")

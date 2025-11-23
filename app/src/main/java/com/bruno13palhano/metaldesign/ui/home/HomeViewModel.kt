@@ -12,16 +12,19 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-class HomeViewModel @AssistedInject constructor(
+class HomeViewModel
+@AssistedInject
+constructor(
     private val getProjectsUseCase: GetProjectsUseCase,
     private val saveProjectUseCase: SaveProjectUseCase,
     @param:DispatcherIO private val dispatcherIO: CoroutineDispatcher,
-    @Assisted private val initialState: HomeState
+    @Assisted private val initialState: HomeState,
 ) : ViewModel() {
-    val container = Container<HomeState, HomeSideEffect>(
-        initialSTATE = initialState,
-        scope = viewModelScope,
-    )
+    val container =
+        Container<HomeState, HomeSideEffect>(
+            initialSTATE = initialState,
+            scope = viewModelScope,
+        )
 
     fun onEvent(event: HomeEvent) {
         when (event) {
@@ -60,12 +63,13 @@ class HomeViewModel @AssistedInject constructor(
     }
 
     private fun newProject() = container.intent(dispatcher = dispatcherIO) {
-        val project = Project(
-            id = "${state.value.newProjectName}_${System.currentTimeMillis()}",
-            name = state.value.newProjectName,
-            shapes = emptyList(),
-            createdAt = System.currentTimeMillis()
-        )
+        val project =
+            Project(
+                id = "${state.value.newProjectName}_${System.currentTimeMillis()}",
+                name = state.value.newProjectName,
+                shapes = emptyList(),
+                createdAt = System.currentTimeMillis(),
+            )
 
         saveProjectUseCase(project = project)
 

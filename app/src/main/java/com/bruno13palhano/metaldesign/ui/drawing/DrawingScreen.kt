@@ -59,24 +59,25 @@ import com.bruno13palhano.metaldesign.ui.factory.ViewModelFactoryEntryPoint
 import com.bruno13palhano.metaldesign.ui.factory.assistedViewModel
 import com.bruno13palhano.metaldesign.ui.shared.VertMenu
 import com.bruno13palhano.metaldesign.ui.shared.rememberFlowWithLifecycle
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DrawingScreen(
-    viewModel: DrawingViewModel = assistedViewModel(
-        state = DrawingState(),
-        entryPoint = ViewModelFactoryEntryPoint::class.java,
-        factorySelector = { entryPoint, state ->
-            entryPoint.drawingViewModelFactory().create(state = state)
-        }
-    ),
+    viewModel: DrawingViewModel =
+        assistedViewModel(
+            state = DrawingState(),
+            entryPoint = ViewModelFactoryEntryPoint::class.java,
+            factorySelector = { entryPoint, state ->
+                entryPoint.drawingViewModelFactory().create(state = state)
+            },
+        ),
     id: String,
     onOpenMaterials: () -> Unit,
     onOpenCostSummary: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     val state by viewModel.container.state.collectAsStateWithLifecycle()
     val sideEffect = rememberFlowWithLifecycle(flow = viewModel.container.sideEffect)
@@ -88,26 +89,28 @@ fun DrawingScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                viewModel.onEvent(event = DrawingEvent.OnSaveProject)
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) {
+                    viewModel.onEvent(event = DrawingEvent.OnSaveProject)
+                }
             }
-        }
 
         lifecycleOwner.lifecycle.addObserver(observer = observer)
 
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer = observer) }
     }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json")
-    ) { uri: Uri? ->
-        uri?.let {
-            context.contentResolver.openOutputStream(it)?.let { stream ->
-                viewModel.onEvent(event = DrawingEvent.OnExportProject(stream = stream))
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.CreateDocument("application/json"),
+        ) { uri: Uri? ->
+            uri?.let {
+                context.contentResolver.openOutputStream(it)?.let { stream ->
+                    viewModel.onEvent(event = DrawingEvent.OnExportProject(stream = stream))
+                }
             }
         }
-    }
 
     LaunchedEffect(Unit) {
         viewModel.onEvent(event = DrawingEvent.OnLoadCurrentProject(id = id))
@@ -117,7 +120,7 @@ fun DrawingScreen(
                     scope.launch {
                         snackbarHostState.showSnackbar(
                             message = effect.message,
-                            withDismissAction = true
+                            withDismissAction = true,
                         )
                     }
                 }
@@ -130,7 +133,7 @@ fun DrawingScreen(
                     scope.launch {
                         snackbarHostState.showSnackbar(
                             message = "$totalCostMessage ${effect.value}".format(".%f"),
-                            withDismissAction = true
+                            withDismissAction = true,
                         )
                     }
                 }
@@ -153,7 +156,7 @@ fun DrawingScreen(
     DrawingContent(
         snackbarHostState = snackbarHostState,
         state = state,
-        onEvent = viewModel::onEvent
+        onEvent = viewModel::onEvent,
     )
 }
 
@@ -162,22 +165,29 @@ fun DrawingScreen(
 fun DrawingContent(
     snackbarHostState: SnackbarHostState,
     state: DrawingState,
-    onEvent: (event: DrawingEvent) -> Unit
+    onEvent: (event: DrawingEvent) -> Unit,
 ) {
-    val items = mapOf(
-        DrawingVertMenuOptions.NAVIGATE_TO_MATERIALS to stringResource(id = R.string.materials),
-        DrawingVertMenuOptions.NAVIGATE_TO_COST_SUMMARY to stringResource(id = R.string.cost_summary)
-    )
+    val items =
+        mapOf(
+            DrawingVertMenuOptions.NAVIGATE_TO_MATERIALS to stringResource(id = R.string.materials),
+            DrawingVertMenuOptions.NAVIGATE_TO_COST_SUMMARY to
+                stringResource(id = R.string.cost_summary),
+        )
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(id = R.string.drawing) + " - ${state.currentProject?.name}") },
+                title = {
+                    Text(
+                        text =
+                        stringResource(id = R.string.drawing) + " - ${state.currentProject?.name}",
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { onEvent(DrawingEvent.OnNavigateBack) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(id = R.string.navigate_back)
+                            contentDescription = stringResource(id = R.string.navigate_back),
                         )
                     }
                 },
@@ -185,7 +195,7 @@ fun DrawingContent(
                     IconButton(onClick = { onEvent(DrawingEvent.OnToggleVertMenu) }) {
                         Icon(
                             imageVector = Icons.Outlined.MoreVert,
-                            contentDescription = stringResource(id = R.string.options_menu)
+                            contentDescription = stringResource(id = R.string.options_menu),
                         )
 
                         VertMenu(
@@ -201,13 +211,13 @@ fun DrawingContent(
                                         onEvent(DrawingEvent.OnOpenCostSummary)
                                     }
                                 }
-                            }
+                            },
                         )
                     }
-                }
+                },
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             DrawingToolBar(
@@ -218,21 +228,24 @@ fun DrawingContent(
                 onToolSelected = { onEvent(DrawingEvent.OnToolSelected(it)) },
                 onToggleGrid = { onEvent(DrawingEvent.OnToggleGrid) },
                 onToggleSnap = { onEvent(DrawingEvent.OnToggleSnap) },
-                onClear = { onEvent(DrawingEvent.OnClear) }
+                onClear = { onEvent(DrawingEvent.OnClear) },
             )
 
             Canvas(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .background(Color.White)
                     .pointerInput(Unit) {
                         detectDragGestures(
                             onDragStart = { onEvent(DrawingEvent.OnDragStart(it)) },
-                            onDrag = { change, _ -> onEvent(DrawingEvent.OnDrag(change.position)) },
-                            onDragEnd = { onEvent(DrawingEvent.OnDragEnd) }
+                            onDrag = { change, _ ->
+                                onEvent(DrawingEvent.OnDrag(change.position))
+                            },
+                            onDragEnd = { onEvent(DrawingEvent.OnDragEnd) },
                         )
-                    }
+                    },
             ) {
                 if (state.gridEnabled) {
                     val step = state.gridSizePx
@@ -240,26 +253,27 @@ fun DrawingContent(
                         drawLine(
                             Color.LightGray.copy(alpha = 0.5f),
                             Offset(x.toFloat(), 0f),
-                            Offset(x.toFloat(), size.height)
+                            Offset(x.toFloat(), size.height),
                         )
                     }
                     for (y in 0..size.height.toInt() step step.toInt()) {
                         drawLine(
                             Color.LightGray.copy(alpha = 0.5f),
                             Offset(0f, y.toFloat()),
-                            Offset(size.width, y.toFloat())
+                            Offset(size.width, y.toFloat()),
                         )
                     }
                 }
 
                 state.shapes.forEach { s ->
                     when (s.type) {
-                        DrawTool.Line -> drawLine(
-                            Color.Black,
-                            Offset(s.startX, s.startY),
-                            Offset(s.endX, s.endY),
-                            strokeWidth = 3f
-                        )
+                        DrawTool.Line ->
+                            drawLine(
+                                Color.Black,
+                                Offset(s.startX, s.startY),
+                                Offset(s.endX, s.endY),
+                                strokeWidth = 3f,
+                            )
 
                         DrawTool.Rectangle -> {
                             val left = min(s.startX, s.endX)
@@ -270,15 +284,16 @@ fun DrawingContent(
                                 Color.Black,
                                 topLeft = Offset(left, top),
                                 size = Size(w, h),
-                                style = Stroke(3f)
+                                style = Stroke(3f),
                             )
                         }
 
                         DrawTool.Freehand -> {
-                            val path = Path().apply {
-                                s.pathPoints.firstOrNull()?.let { moveTo(it.x, it.y) }
-                                s.pathPoints.drop(1).forEach { lineTo(it.x, it.y) }
-                            }
+                            val path =
+                                Path().apply {
+                                    s.pathPoints.firstOrNull()?.let { moveTo(it.x, it.y) }
+                                    s.pathPoints.drop(1).forEach { lineTo(it.x, it.y) }
+                                }
                             drawPath(path, Color.Black, style = Stroke(3f))
                         }
 
@@ -288,12 +303,13 @@ fun DrawingContent(
 
                 state.preview?.let { p ->
                     when (p.type) {
-                        DrawTool.Line -> drawLine(
-                            Color.Blue,
-                            Offset(p.startX, p.startY),
-                            Offset(p.endX, p.endY),
-                            strokeWidth = 2f
-                        )
+                        DrawTool.Line ->
+                            drawLine(
+                                Color.Blue,
+                                Offset(p.startX, p.startY),
+                                Offset(p.endX, p.endY),
+                                strokeWidth = 2f,
+                            )
 
                         DrawTool.Rectangle -> {
                             val left = min(p.startX, p.endX)
@@ -303,15 +319,16 @@ fun DrawingContent(
                             drawRect(
                                 Color.Blue.copy(alpha = 0.3f),
                                 topLeft = Offset(left, top),
-                                size = Size(w, h)
+                                size = Size(w, h),
                             )
                         }
 
                         DrawTool.Freehand -> {
-                            val path = Path().apply {
-                                p.pathPoints.firstOrNull()?.let { moveTo(it.x, it.y) }
-                                p.pathPoints.drop(1).forEach { lineTo(it.x, it.y) }
-                            }
+                            val path =
+                                Path().apply {
+                                    p.pathPoints.firstOrNull()?.let { moveTo(it.x, it.y) }
+                                    p.pathPoints.drop(1).forEach { lineTo(it.x, it.y) }
+                                }
                             drawPath(path, Color.Blue, style = Stroke(2f))
                         }
 
@@ -332,30 +349,31 @@ fun DrawingToolBar(
     onToolSelected: (drawTool: DrawTool) -> Unit,
     onToggleGrid: () -> Unit,
     onToggleSnap: () -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .horizontalScroll(rememberScrollState())
                 .weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             tools.forEach { tool ->
                 ToolButton(
                     selected = currentTool == tool.drawTool,
                     icon = tool.icon,
                     label = stringResource(id = tool.name),
-                    onClick = { onToolSelected(tool.drawTool) }
+                    onClick = { onToolSelected(tool.drawTool) },
                 )
             }
         }
@@ -363,69 +381,67 @@ fun DrawingToolBar(
         Row(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(modifier = Modifier.weight(1f))
 
             ToolButtonToggle(
                 enabled = gridEnabled,
                 label = stringResource(id = R.string.grid),
-                onToggle = onToggleGrid
+                onToggle = onToggleGrid,
             )
 
             ToolButtonToggle(
                 enabled = snapEnabled,
                 label = stringResource(id = R.string.snap),
-                onToggle = onToggleSnap
+                onToggle = onToggleSnap,
             )
 
             ToolButton(
                 selected = false,
                 icon = Icons.Outlined.ClearAll,
                 label = stringResource(id = R.string.clear_all),
-                onClick = onClear
+                onClick = onClear,
             )
         }
     }
 }
 
 @Composable
-fun ToolButton(
-    selected: Boolean,
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit
-) {
-    val color = if (selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-    } else Color.Transparent
+fun ToolButton(selected: Boolean, icon: ImageVector, label: String, onClick: () -> Unit) {
+    val color =
+        if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+        } else {
+            Color.Transparent
+        }
 
     IconButton(
         onClick = onClick,
-        colors = IconButtonDefaults.iconButtonColors(containerColor = color)
+        colors = IconButtonDefaults.iconButtonColors(containerColor = color),
     ) {
         Icon(icon, contentDescription = label)
     }
 }
 
 @Composable
-fun ToolButtonToggle(
-    enabled: Boolean,
-    label: String,
-    onToggle: () -> Unit
-) {
-    val background = if (enabled) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-    } else Color.Transparent
+fun ToolButtonToggle(enabled: Boolean, label: String, onToggle: () -> Unit) {
+    val background =
+        if (enabled) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+        } else {
+            Color.Transparent
+        }
 
     Text(
         text = label,
-        modifier = Modifier
+        modifier =
+        Modifier
             .background(background, RoundedCornerShape(6.dp))
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .pointerInput(Unit) {
                 detectTapGestures { onToggle() }
-            }
+            },
     )
 }
 
@@ -436,7 +452,7 @@ private fun DrawingPreview() {
         DrawingContent(
             snackbarHostState = SnackbarHostState(),
             state = DrawingState(isVertMenuVisible = true),
-            onEvent = {}
+            onEvent = {},
         )
     }
 }

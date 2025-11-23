@@ -4,9 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.bruno13palhano.data.model.Shape
 
 @Immutable
-data class CostSummaryState(
-    val total: Double = 0.0
-)
+data class CostSummaryState(val total: Double = 0.0)
 
 @Immutable
 sealed interface CostSummaryEvent {

@@ -13,6 +13,7 @@ import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.impl.annotations.MockK
+import java.lang.Exception
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,7 +23,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import java.lang.Exception
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
@@ -40,12 +40,13 @@ class HomeViewModelTest {
     fun setup() {
         MockKAnnotations.init(this)
         Dispatchers.setMain(StandardTestDispatcher())
-        viewModel = HomeViewModel(
-            getProjectsUseCase = getProjectsUseCase,
-            saveProjectUseCase = saveProjectUseCase,
-            dispatcherIO = Dispatchers.IO,
-            initialState = initialState
-        )
+        viewModel =
+            HomeViewModel(
+                getProjectsUseCase = getProjectsUseCase,
+                saveProjectUseCase = saveProjectUseCase,
+                dispatcherIO = Dispatchers.IO,
+                initialState = initialState,
+            )
     }
 
     @After
@@ -121,10 +122,11 @@ class HomeViewModelTest {
         val mainDispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(mainDispatcher)
 
-        val projects = listOf(
-            Project("1", "P1", emptyList(), 1L),
-            Project("2", "P1", emptyList(), 1L),
-        )
+        val projects =
+            listOf(
+                Project("1", "P1", emptyList(), 1L),
+                Project("2", "P1", emptyList(), 1L),
+            )
 
         coEvery { getProjectsUseCase() } returns projects
 

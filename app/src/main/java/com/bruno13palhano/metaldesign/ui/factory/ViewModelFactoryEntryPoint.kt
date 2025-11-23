@@ -12,7 +12,10 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface ViewModelFactoryEntryPoint {
     fun homeViewModelFactory(): HomeViewModelFactory
-    fun drawingViewModelFactory() : DrawingViewModelFactory
-    fun materialsViewModelFactory() : MaterialsViewModelFactory
+
+    fun drawingViewModelFactory(): DrawingViewModelFactory
+
+    fun materialsViewModelFactory(): MaterialsViewModelFactory
+
     fun costSummaryViewModelFactory(): CostSummaryViewModelFactory
 }

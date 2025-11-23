@@ -14,51 +14,56 @@ import com.bruno13palhano.data.usecase.SaveProjectUseCase
 import com.bruno13palhano.metaldesign.ui.shared.Container
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.Dispatchers
 import java.io.OutputStream
 import java.util.UUID
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
 
-class DrawingViewModel @AssistedInject constructor(
+class DrawingViewModel
+@AssistedInject
+constructor(
     private val saveProjectUseCase: SaveProjectUseCase,
     private val exportProjectUseCase: ExportProjectUseCase,
     private val calculateCostUseCase: CalculateCostUseCase,
     private val projectRepository: ProjectRepository,
-    @Assisted private val initialState: DrawingState
+    @Assisted private val initialState: DrawingState,
 ) : ViewModel() {
-    val container = Container<DrawingState, DrawingSideEffect>(
-        initialSTATE = initialState,
-        scope = viewModelScope
-    )
+    val container =
+        Container<DrawingState, DrawingSideEffect>(
+            initialSTATE = initialState,
+            scope = viewModelScope,
+        )
 
-    private val defaultMaterial = Material(
-        id = "steel",
-        name = "Steel",
-        pricePerKg = 5.5,
-        density = 7850.0
-    )
+    private val defaultMaterial =
+        Material(
+            id = "steel",
+            name = "Steel",
+            pricePerKg = 5.5,
+            density = 7850.0,
+        )
 
     fun onEvent(event: DrawingEvent) {
-         when (event) {
-             is DrawingEvent.OnLoadCurrentProject -> loadCurrentProject(id = event.id)
-             is DrawingEvent.OnToolSelected -> toolSelected(tool = event.tool)
-             is DrawingEvent.OnDragStart -> dragStart(position = event.position)
-             is DrawingEvent.OnDrag -> drag(position = event.position)
-             DrawingEvent.OnDragEnd -> dragEnd()
-             DrawingEvent.OnClear -> clear()
-             DrawingEvent.OnToggleGrid -> toggleGrid()
-             DrawingEvent.OnToggleSnap -> toggleSnap()
-             DrawingEvent.OnToggleVertMenu -> toggleVertMenu()
-             DrawingEvent.OnCalculateCost -> calculateCost()
-             is DrawingEvent.OnExportProject -> exportProject(stream = event.stream)
-             DrawingEvent.OnSaveProject -> saveProject()
-             DrawingEvent.OnOpenMaterials -> openMaterials()
-             DrawingEvent.OnOpenCostSummary -> openCostSummary()
-             DrawingEvent.OnNavigateBack -> navigateBack()
-             DrawingEvent.OnLaunchExportProject -> container.intent {
-                 postSideEffect(effect = DrawingSideEffect.ExportJson)
-             }
-         }
+        when (event) {
+            is DrawingEvent.OnLoadCurrentProject -> loadCurrentProject(id = event.id)
+            is DrawingEvent.OnToolSelected -> toolSelected(tool = event.tool)
+            is DrawingEvent.OnDragStart -> dragStart(position = event.position)
+            is DrawingEvent.OnDrag -> drag(position = event.position)
+            DrawingEvent.OnDragEnd -> dragEnd()
+            DrawingEvent.OnClear -> clear()
+            DrawingEvent.OnToggleGrid -> toggleGrid()
+            DrawingEvent.OnToggleSnap -> toggleSnap()
+            DrawingEvent.OnToggleVertMenu -> toggleVertMenu()
+            DrawingEvent.OnCalculateCost -> calculateCost()
+            is DrawingEvent.OnExportProject -> exportProject(stream = event.stream)
+            DrawingEvent.OnSaveProject -> saveProject()
+            DrawingEvent.OnOpenMaterials -> openMaterials()
+            DrawingEvent.OnOpenCostSummary -> openCostSummary()
+            DrawingEvent.OnNavigateBack -> navigateBack()
+            DrawingEvent.OnLaunchExportProject ->
+                container.intent {
+                    postSideEffect(effect = DrawingSideEffect.ExportJson)
+                }
+        }
     }
 
     private fun loadCurrentProject(id: String) = container.intent(dispatcher = Dispatchers.IO) {
@@ -68,11 +73,12 @@ class DrawingViewModel @AssistedInject constructor(
             reduce {
                 copy(
                     currentProject = project,
-                    shapes = it.shapes.map { shape ->
+                    shapes =
+                    it.shapes.map { shape ->
                         shape.toPresentationShape(scalePxPerMeter = scalePxPerMeter)
                     },
                     preview = null,
-                    selectedShapeId = null
+                    selectedShapeId = null,
                 )
             }
         }
@@ -87,15 +93,16 @@ class DrawingViewModel @AssistedInject constructor(
     }
 
     private fun exportProject(stream: OutputStream) = container.intent {
-       val state = state.value
+        val state = state.value
         state.currentProject?.let { p ->
             val shapes = state.shapes.map { it.toDomainShape() }
-            val project = Project(
-                id = p.id,
-                name = p.name,
-                shapes = shapes,
-                createdAt = p.createdAt
-            )
+            val project =
+                Project(
+                    id = p.id,
+                    name = p.name,
+                    shapes = shapes,
+                    createdAt = p.createdAt,
+                )
 
             val json = exportProjectUseCase(project)
             stream.bufferedWriter().use { it.write(json) }
@@ -126,21 +133,24 @@ class DrawingViewModel @AssistedInject constructor(
         val st = state.value
         val start = snapIfNeeded(position, st)
 
-        val newShape = when (st.currentTool) {
-            DrawTool.Freehand -> PresentationShape(
-                id = UUID.randomUUID().toString(),
-                type = DrawTool.Freehand,
-                pathPoints = listOf(start)
-            )
-            else -> PresentationShape(
-                id = UUID.randomUUID().toString(),
-                type = st.currentTool,
-                startX = start.x,
-                startY = start.y,
-                endX = start.x,
-                endY = start.y
-            )
-        }
+        val newShape =
+            when (st.currentTool) {
+                DrawTool.Freehand ->
+                    PresentationShape(
+                        id = UUID.randomUUID().toString(),
+                        type = DrawTool.Freehand,
+                        pathPoints = listOf(start),
+                    )
+                else ->
+                    PresentationShape(
+                        id = UUID.randomUUID().toString(),
+                        type = st.currentTool,
+                        startX = start.x,
+                        startY = start.y,
+                        endX = start.x,
+                        endY = start.y,
+                    )
+            }
 
         reduce { copy(preview = newShape) }
     }
@@ -151,9 +161,10 @@ class DrawingViewModel @AssistedInject constructor(
         val pos = snapIfNeeded(position, st)
 
         when (current.type) {
-            DrawTool.Freehand -> reduce {
-                copy(preview = current.copy(pathPoints = current.pathPoints + pos))
-            }
+            DrawTool.Freehand ->
+                reduce {
+                    copy(preview = current.copy(pathPoints = current.pathPoints + pos))
+                }
             else -> reduce { copy(preview = current.copy(endX = pos.x, endY = pos.y)) }
         }
     }
@@ -164,7 +175,7 @@ class DrawingViewModel @AssistedInject constructor(
             reduce {
                 copy(
                     shapes = shapes + p,
-                    preview = null
+                    preview = null,
                 )
             }
         }
@@ -211,95 +222,96 @@ class DrawingViewModel @AssistedInject constructor(
 
     private fun PresentationShape.toDomainShape(
         scalePxPerMeter: Float = 200f,
-        material: Material = defaultMaterial
-    ): Shape {
-        return when (type) {
-            DrawTool.Line -> {
-                Shape(
-                    id = id,
-                    type = ShapeType.LINE,
-                    startX = (startX / scalePxPerMeter).toDouble(),
-                    startY = (startY / scalePxPerMeter).toDouble(),
-                    endX = (endX / scalePxPerMeter).toDouble(),
-                    endY = (endY / scalePxPerMeter).toDouble(),
-                    width = (abs(endX - startX) / scalePxPerMeter).toDouble(),
-                    height = thicknessMeters,
-                    thickness = thicknessMeters,
-                    material = material
-                )
-            }
+        material: Material = defaultMaterial,
+    ): Shape = when (type) {
+        DrawTool.Line -> {
+            Shape(
+                id = id,
+                type = ShapeType.LINE,
+                startX = (startX / scalePxPerMeter).toDouble(),
+                startY = (startY / scalePxPerMeter).toDouble(),
+                endX = (endX / scalePxPerMeter).toDouble(),
+                endY = (endY / scalePxPerMeter).toDouble(),
+                width = (abs(endX - startX) / scalePxPerMeter).toDouble(),
+                height = thicknessMeters,
+                thickness = thicknessMeters,
+                material = material,
+            )
+        }
 
-            DrawTool.Rectangle -> {
-                Shape(
-                    id = id,
-                    type = ShapeType.RECTANGLE,
-                    startX = (startX / scalePxPerMeter).toDouble(),
-                    startY = (startY / scalePxPerMeter).toDouble(),
-                    width = (abs(endX - startX) / scalePxPerMeter).toDouble(),
-                    height = (abs(endY - startY) / scalePxPerMeter).toDouble(),
-                    thickness = thicknessMeters,
-                    material = material
-                )
-            }
+        DrawTool.Rectangle -> {
+            Shape(
+                id = id,
+                type = ShapeType.RECTANGLE,
+                startX = (startX / scalePxPerMeter).toDouble(),
+                startY = (startY / scalePxPerMeter).toDouble(),
+                width = (abs(endX - startX) / scalePxPerMeter).toDouble(),
+                height = (abs(endY - startY) / scalePxPerMeter).toDouble(),
+                thickness = thicknessMeters,
+                material = material,
+            )
+        }
 
-            DrawTool.Freehand -> {
-                val ptsMeters = pathPoints.map { p ->
+        DrawTool.Freehand -> {
+            val ptsMeters =
+                pathPoints.map { p ->
                     (p.x / scalePxPerMeter).toDouble() to (p.y / scalePxPerMeter).toDouble()
                 }
 
-                val w = ptsMeters.maxOf { it.first } - ptsMeters.minOf { it.first }
-                val h = ptsMeters.maxOf { it.second } - ptsMeters.minOf { it.second }
+            val w = ptsMeters.maxOf { it.first } - ptsMeters.minOf { it.first }
+            val h = ptsMeters.maxOf { it.second } - ptsMeters.minOf { it.second }
 
-                Shape(
-                    id = id,
-                    type = ShapeType.FREEHAND,
-                    pathPoints = ptsMeters,
-                    width = w,
-                    height = h,
-                    thickness = thicknessMeters,
-                    material = material
-                )
-            }
-
-            else -> throw IllegalArgumentException("The tool does not exist: $type")
+            Shape(
+                id = id,
+                type = ShapeType.FREEHAND,
+                pathPoints = ptsMeters,
+                width = w,
+                height = h,
+                thickness = thicknessMeters,
+                material = material,
+            )
         }
+
+        else -> throw IllegalArgumentException("The tool does not exist: $type")
     }
 
-    private fun Shape.toPresentationShape(scalePxPerMeter: Float): PresentationShape {
-        return when (type) {
-            ShapeType.LINE -> PresentationShape(
+    private fun Shape.toPresentationShape(scalePxPerMeter: Float): PresentationShape = when (type) {
+        ShapeType.LINE ->
+            PresentationShape(
                 id = id,
                 type = DrawTool.Line,
                 startX = (startX * scalePxPerMeter).toFloat(),
                 startY = (startY * scalePxPerMeter).toFloat(),
                 endX = (endX * scalePxPerMeter).toFloat(),
                 endY = (endY * scalePxPerMeter).toFloat(),
-                thicknessMeters = thickness
+                thicknessMeters = thickness,
             )
 
-            ShapeType.RECTANGLE -> PresentationShape(
+        ShapeType.RECTANGLE ->
+            PresentationShape(
                 id = id,
                 type = DrawTool.Rectangle,
                 startX = (startX * scalePxPerMeter).toFloat(),
                 startY = (startY * scalePxPerMeter).toFloat(),
                 endX = ((startX + width) * scalePxPerMeter).toFloat(),
                 endY = ((startY + height) * scalePxPerMeter).toFloat(),
-                thicknessMeters = thickness
+                thicknessMeters = thickness,
             )
 
-            ShapeType.FREEHAND -> PresentationShape(
+        ShapeType.FREEHAND ->
+            PresentationShape(
                 id = id,
                 type = DrawTool.Freehand,
-                pathPoints = pathPoints.map { (x, y) ->
+                pathPoints =
+                pathPoints.map { (x, y) ->
                     Offset(
                         (x * scalePxPerMeter).toFloat(),
-                        (y * scalePxPerMeter).toFloat()
+                        (y * scalePxPerMeter).toFloat(),
                     )
                 },
-                thicknessMeters = thickness
+                thicknessMeters = thickness,
             )
 
-            else -> throw IllegalArgumentException("The tool does not exist: $type")
-        }
+        else -> throw IllegalArgumentException("The tool does not exist: $type")
     }
 }

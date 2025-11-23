@@ -13,7 +13,6 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 internal object UseCaseModule {
-
     @Provides
     fun provideCalculateCostUseCase(repository: ProjectRepository) =
         CalculateCostUseCase(repository = repository)

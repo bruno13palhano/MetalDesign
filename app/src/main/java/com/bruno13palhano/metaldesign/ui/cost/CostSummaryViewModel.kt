@@ -2,22 +2,23 @@ package com.bruno13palhano.metaldesign.ui.cost
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bruno13palhano.domain.model.Shape
-import com.bruno13palhano.domain.usecase.CalculateCostUseCase
+import com.bruno13palhano.data.model.Shape
+import com.bruno13palhano.data.usecase.CalculateCostUseCase
 import com.bruno13palhano.metaldesign.ui.shared.Container
 import dagger.assisted.Assisted
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dagger.assisted.AssistedInject
 
-@HiltViewModel
-class CostSummaryViewModel @Inject constructor(
+class CostSummaryViewModel
+@AssistedInject
+constructor(
     private val calculateCostUseCase: CalculateCostUseCase,
-    @Assisted private val initialState: CostSummaryState
+    @Assisted private val initialState: CostSummaryState,
 ) : ViewModel() {
-    val container = Container<CostSummaryState, Unit>(
-        initialSTATE = initialState,
-        scope = viewModelScope
-    )
+    val container =
+        Container<CostSummaryState, Unit>(
+            initialSTATE = initialState,
+            scope = viewModelScope,
+        )
 
     fun onEvent(event: CostSummaryEvent) {
         when (event) {
