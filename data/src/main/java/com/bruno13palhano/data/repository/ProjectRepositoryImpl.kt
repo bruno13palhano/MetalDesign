@@ -20,6 +20,11 @@ internal class ProjectRepositoryImpl @Inject constructor(
         return dao.getAll().map(EntityMapper::toDomain)
     }
 
+    override suspend fun getProjectById(id: String): Project? {
+        val project = dao.getById(id = id)
+        return project?.let { EntityMapper.toDomain(entity = it) }
+    }
+
     override suspend fun deleteProject(id: String) {
         dao.deleteById(id = id)
     }
